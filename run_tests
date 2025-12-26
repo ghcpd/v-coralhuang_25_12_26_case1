@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PY=python3
+# prefer python3, fallback to python
+if ! command -v "$PY" >/dev/null 2>&1; then
+  PY=python
+fi
+
+echo "[run_tests] using interpreter: $($PY --version 2>&1)"
+
+VENV_DIR=.venv
+REQS="pytest==7.4.0 pytest-asyncio==0.21.0"
+
+if [ ! -d "$VENV_DIR" ]; then
+  echo "[run_tests] creating virtualenv..."
+  $PY -m venv "$VENV_DIR"
+fi
+
+# shellcheck disable=SC1091
+source "$VENV_DIR/bin/activate" 2>/dev/null || source "$VENV_DIR/Scripts/activate" 2>/dev/null || true
+
+echo "[run_tests] installing dependencies..."
+python -m pip install --upgrade pip >/dev/null
+python -m pip install --upgrade "$REQS" >/dev/null
+
+echo "[run_tests] running pytest..."
+pytest -q
