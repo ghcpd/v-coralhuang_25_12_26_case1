@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Create venv, install deps, run tests. Cross-platform."""
+import os
+import shutil
+import subprocess
+import sys
+
+ROOT = os.path.dirname(__file__)
+VENV_DIR = os.path.join(ROOT, ".venv")
+PYTHON = sys.executable
+
+REQ = os.path.join(ROOT, "requirements.txt")
+
+def run(cmd, **kw):
+    print("$", " ".join(cmd))
+    return subprocess.run(cmd, check=False, **kw)
+
+
+def main():
+    if sys.version_info < (3, 10):
+        print("ERROR: Python 3.10+ is required (recommended: 3.11)")
+        return 2
+
+    # create venv
+    if not os.path.isdir(VENV_DIR):
+        print("creating virtualenv at .venv...")
+        rc = run([PYTHON, "-m", "venv", VENV_DIR])
+        if rc.returncode:
+            return rc.returncode
+
+    venv_py = os.path.join(VENV_DIR, "Scripts", "python.exe") if os.name == "nt" else os.path.join(VENV_DIR, "bin", "python")
+    if not os.path.exists(venv_py):
+        print("ERROR: virtualenv python not found at", venv_py)
+        return 3
+
+    # upgrade pip and install requirements
+    rc = run([venv_py, "-m", "pip", "install", "-q", "--upgrade", "pip"]) 
+    if rc.returncode:
+        return rc.returncode
+    rc = run([venv_py, "-m", "pip", "install", "-q", "-r", REQ])
+    if rc.returncode:
+        return rc.returncode
+
+    # run pytest
+    rc = run([venv_py, "-m", "pytest", "-q"], cwd=ROOT)
+    return rc.returncode
+
+
+if __name__ == "__main__":
+    sys.exit(main())
