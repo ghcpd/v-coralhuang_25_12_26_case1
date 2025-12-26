@@ -1,0 +1,144 @@
+# Task: Refactor an Agent Tool Execution Module
+
+You are a senior software engineer. You are given a small Python codebase and a pytest suite. Your task is to refactor an implementation to improve structure and maintainability **without changing any externally observable behavior**. This is a refactor, not a rewrite.
+
+---
+
+## Repository Structure (Given)
+
+At the start, the repository contains **only baseline files**:
+
+* `agent_tools_hook_origin.py` — baseline implementation (**do not modify**)
+* `test_agent_tools_hook_origin.py` — baseline pytest suite (**do not modify**)
+
+Your task is to produce the refactored versions:
+
+* `agent_tools_hook.py` — refactored implementation
+* `test_agent_tools_hook.py` — pytest suite for the refactored implementation
+
+You must also add:
+
+* `README.md`
+* `run_tests` (a one-command test runner)
+
+You must not modify the `*_origin.py` files.
+
+---
+
+## Core Objective
+
+Refactor the baseline implementation into `agent_tools_hook.py` to reduce duplication and clarify responsibilities, while **strictly preserving**:
+
+* Public APIs
+* Return values (including dict key order)
+* Exception types, messages, and chaining (`raise ... from e`)
+* Printed logs (exact text and order)
+* Hook/callback events (fields, timing, order)
+* Sync vs async semantics
+
+Any observable behavior change is a failure.
+
+---
+
+## Hard Constraints
+
+### 1) Public API Stability
+
+The following methods must not change:
+
+* `Agent.handle(message: dict) -> dict`
+* `Agent.handle_async(message: dict) -> dict`
+
+### 2) Hook Behavior Is a Contract
+
+* Same events, same dict contents, same order, same timing
+* If hook raises, it must propagate immediately (no further logs/hooks/wrapping)
+
+### 3) Testing Rules
+
+* **Do not modify any assertions** in `test_agent_tools_hook_origin.py`
+* The new `test_agent_tools_hook.py` must enforce the same behavior
+* You may add additional tests, but must not weaken coverage
+
+### 4) No Feature Changes
+
+* No new features, no removals, no semantic changes
+
+---
+
+## Mandatory Self-Verification (Behavior Equivalence)
+
+You must add automated **behavior comparison tests** between:
+
+* the baseline implementation (`agent_tools_hook_origin.py`)
+* the refactored implementation (`agent_tools_hook.py`)
+
+Comparison tests must assert equality of:
+
+* captured stdout (exact)
+* hook event sequences (exact, order-sensitive)
+* returned values
+* raised exception types and messages (and chaining where relevant)
+
+Minimum required scenarios:
+
+* delegated execution with async tool failure
+* hook raising mid-flow (short-circuit behavior)
+* tool argument error (`TypeError` → wrapped error)
+* tool not found
+* successful local execution (sync and async)
+
+Any difference must fail the test.
+
+---
+
+## Reproducible Environment Requirement (Mandatory)
+
+You must provide a **reproducible and reusable test environment** so that a third party can run all tests and obtain the same results.
+
+Requirements:
+
+* Clearly specify the required Python version
+* Explicitly list all dependencies and versions (or justify if none are required)
+* Environment setup must be deterministic and repeatable
+* No reliance on global system state or pre-installed packages
+
+This requirement must be satisfied via:
+
+* documentation in `README.md`, and
+* implementation in `run_tests` (environment setup + test execution)
+
+---
+
+## Deliverables
+
+1. **Refactored implementation**
+
+* `agent_tools_hook.py` (behavior identical to baseline)
+
+2. **Tests**
+
+* `test_agent_tools_hook.py` for the refactored version
+* Baseline tests unchanged
+* Comparison tests included
+
+3. **README.md**
+
+* Python version requirement
+* Dependency installation / environment setup
+* How to run tests
+* Short explanation of the refactor and equivalence verification
+
+4. **run_tests**
+
+* Executable via `./run_tests`
+* Sets up the required environment if needed
+* Runs **all tests** (baseline, refactored, comparison)
+* Exit code 0 only if everything passes
+
+5. You must actually run the full test suite before claiming completion.
+
+---
+
+Do not include explanations before completing the refactor.
+Deliver the final files and confirm that all tests pass.
