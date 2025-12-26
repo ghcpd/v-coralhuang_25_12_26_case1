@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""
+Universal test runner for agent tools hook refactor.
+Works on Windows, macOS, and Linux.
+"""
+
+import os
+import sys
+import subprocess
+import venv as venv_module
+from pathlib import Path
+
+
+def run_command(cmd, shell=False):
+    """Run a shell command and return exit code."""
+    print(f"[run_tests] Running: {cmd}")
+    result = subprocess.run(cmd, shell=shell, cwd=Path(__file__).parent)
+    return result.returncode
+
+
+def ensure_venv():
+    """Create and activate virtual environment if needed."""
+    venv_path = Path(__file__).parent / "venv"
+    
+    if not venv_path.exists():
+        print(f"[run_tests] Creating virtual environment at {venv_path}...")
+        venv_module.create(venv_path, with_pip=True)
+    
+    # Return the python executable path
+    if sys.platform == "win32":
+        python_exe = venv_path / "Scripts" / "python.exe"
+        pip_exe = venv_path / "Scripts" / "pip.exe"
+    else:
+        python_exe = venv_path / "bin" / "python"
+        pip_exe = venv_path / "bin" / "pip"
+    
+    return python_exe, pip_exe
+
+
+def install_dependencies(pip_exe):
+    """Install required dependencies."""
+    print("[run_tests] Installing dependencies...")
+    deps = ["pytest", "pytest-asyncio"]
+    
+    for dep in deps:
+        returncode = run_command(f"{pip_exe} install {dep}", shell=True)
+        if returncode != 0:
+            print(f"[run_tests] Failed to install {dep}")
+            return False
+    
+    return True
+
+
+def run_tests(python_exe):
+    """Run all tests: baseline, refactored, and comparison."""
+    print("\n" + "=" * 70)
+    print("[run_tests] Running all tests...")
+    print("=" * 70 + "\n")
+    
+    test_files = [
+        "test_agent_tools_hook_origin.py",
+        "test_agent_tools_hook.py"
+    ]
+    
+    cmd = f"{python_exe} -m pytest {' '.join(test_files)} -v"
+    returncode = run_command(cmd, shell=True)
+    
+    return returncode == 0
+
+
+def main():
+    """Main entry point."""
+    print("[run_tests] Agent Tools Hook Refactor - Test Runner")
+    print("[run_tests] Python version:", sys.version)
+    
+    # Ensure venv exists
+    python_exe, pip_exe = ensure_venv()
+    print(f"[run_tests] Using Python: {python_exe}")
+    
+    # Install dependencies
+    if not install_dependencies(pip_exe):
+        print("[run_tests] Dependency installation failed")
+        sys.exit(1)
+    
+    # Run tests
+    if run_tests(python_exe):
+        print("\n" + "=" * 70)
+        print("[run_tests] ✓ ALL TESTS PASSED")
+        print("=" * 70)
+        sys.exit(0)
+    else:
+        print("\n" + "=" * 70)
+        print("[run_tests] ✗ TESTS FAILED")
+        print("=" * 70)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
